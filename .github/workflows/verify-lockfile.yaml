@@ -24,7 +24,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - run: gh extension install github/gh-actions-lock --pin v0.4.1
+      - run: gh extension install github/gh-actions-lock --pin v0.5.1
 
       # Fails when actions.lock is out of sync with the workflows or a
       # locked pin no longer verifies upstream.
