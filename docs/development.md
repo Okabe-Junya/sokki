@@ -61,7 +61,9 @@ request.csr`, upload `request.csr` under Certificates in the Apple Developer
 account, then run `sh scripts/pack-identity.sh key.pem
 developerID_application.cer` and follow the commands it prints. Notarization
 reads an App Store Connect API key from the `APPLE_API_KEY_P8`,
-`APPLE_API_KEY_ID`, and `APPLE_API_ISSUER_ID` secrets.
+`APPLE_API_KEY_ID`, and `APPLE_API_ISSUER_ID` secrets. All five secrets belong
+to the `release` environment, which only `main` can deploy to, rather than to
+the repository.
 
 ## Checks
 

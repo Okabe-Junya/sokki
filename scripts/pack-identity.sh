@@ -33,9 +33,9 @@ printf '%s' "$password" > "$out/identity.password"
 rm -f "$out/identity.p12"
 
 cat <<EOF
-Imported "$name" into the login keychain. Store it as repository secrets, then delete the directory:
+Imported "$name" into the login keychain. Store it as secrets of the release environment, then delete the directory:
 
-  gh secret set SOKKI_SIGNING_P12_BASE64 --repo Okabe-Junya/sokki < "$out/identity.p12.base64"
-  gh secret set SOKKI_SIGNING_P12_PASSWORD --repo Okabe-Junya/sokki < "$out/identity.password"
+  gh secret set SOKKI_SIGNING_P12_BASE64 --repo Okabe-Junya/sokki --env release < "$out/identity.p12.base64"
+  gh secret set SOKKI_SIGNING_P12_PASSWORD --repo Okabe-Junya/sokki --env release < "$out/identity.password"
   rm -rf "$out"
 EOF

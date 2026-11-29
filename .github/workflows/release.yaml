@@ -21,6 +21,9 @@ jobs:
   publish:
     runs-on: macos-26
     timeout-minutes: 30
+    # The signing and notarization secrets live in this environment, which only
+    # main can deploy to, so a workflow on another branch cannot read them.
+    environment: release
     permissions:
       contents: write
     steps:
