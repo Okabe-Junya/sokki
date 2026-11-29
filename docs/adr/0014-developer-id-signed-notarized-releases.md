@@ -4,7 +4,7 @@ Date: 2026-11-11
 
 ## Status
 
-Accepted
+Superseded by ADR 15 on 2026-11-30: the signing and notarization secrets move to a main-only environment.
 
 Supersedes ADR 8.
 
