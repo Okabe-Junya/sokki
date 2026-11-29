@@ -26,14 +26,15 @@ Xcode) to edit it or to preview its light, dark, and tinted appearances.
 
 ## Website
 
-`docs/index.html` is the landing page that GitHub Pages serves from `docs/`.
+`docs/website` is the landing page at <https://sokki.junya.dev>; the Website
+workflow deploys the directory to GitHub Pages when it changes on `main`.
 Its two icon images are exports of `scripts/AppIcon.icon`; after changing the
 icon, export them again:
 
 ```sh
 ictool="/Applications/Xcode.app/Contents/Applications/Icon Composer.app/Contents/Executables/ictool"
 for rendition in Default Dark; do
-  "$ictool" scripts/AppIcon.icon --export-image --output-file "docs/icon-$rendition.png" \
+  "$ictool" scripts/AppIcon.icon --export-image --output-file "docs/website/icon-$rendition.png" \
     --platform macOS --rendition "$rendition" --width 256 --height 256 --scale 2
 done
 ```
