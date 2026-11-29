@@ -20,7 +20,19 @@ ditto "$app" "$staging/$(basename "$app")"
 ln -s /Applications "$staging/Applications"
 
 rm -f "$dmg"
-hdiutil create -quiet -volname "$(basename "$app" .app)" -srcfolder "$staging" -format UDZO "$dmg"
+# hdiutil fails now and then on CI runners while another process holds the
+# fresh files, so a failed attempt is retried a few times before giving up.
+attempt=1
+until hdiutil create -volname "$(basename "$app" .app)" -srcfolder "$staging" -format UDZO "$dmg"; do
+  if [ "$attempt" -ge 5 ]; then
+    echo "error: hdiutil create failed $attempt times" >&2
+    exit 1
+  fi
+  echo "hdiutil create failed (attempt $attempt); retrying" >&2
+  rm -f "$dmg"
+  attempt=$((attempt + 1))
+  sleep 5
+done
 
 if [ -n "$identity" ]; then
   codesign --sign "$identity" --timestamp "$dmg"
