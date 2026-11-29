@@ -19,7 +19,7 @@ jobs:
     # macOS runner pool (5 concurrent jobs) to the builds.
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 10
-    # swift-format ships with the toolchain; 6.3 matches the Swift in Xcode 26.6 on macos-26.
+    # swift-format ships with the Swift toolchain, so the image provides it.
     container: swift:6.4.2-noble@sha256:97b9d09f1e922ee794067ea8eec4874083c97d2d5027a6a409e398d82ebca016
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
