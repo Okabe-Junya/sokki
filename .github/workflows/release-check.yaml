@@ -1,0 +1,26 @@
+name: Release check
+
+# The Release workflow publishes with the workflow token, which starts no
+# workflows, so this runs only for a release published some other way.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  assets:
+    name: Assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+
+      - run: sh .github/scripts/check-release-assets.sh "$GITHUB_REPOSITORY" "$TAG"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
