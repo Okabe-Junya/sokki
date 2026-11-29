@@ -35,6 +35,17 @@
       "automergeType": "pr"
     },
     {
+      "description": "One PR per run for non-major updates, so updates that share actions.lock or a pinned line never conflict and CI runs once",
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "pin",
+        "pinDigest",
+        "digest"
+      ],
+      "groupName": "non-major dependencies"
+    },
+    {
       "description": "Major updates wait for a human",
       "matchUpdateTypes": [
         "major"
