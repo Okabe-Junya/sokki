@@ -6,7 +6,6 @@ lockfile_version = 4
 version = "0.65.1"
 backend = "aqua:realm/SwiftLint"
 specifiers = ["0.65.1"]
-unsupported_platforms = ["windows-x64"]
 
 [tools.swiftlint."platforms.linux-arm64"]
 checksum = "sha256:9ffa52f478e6d8eb485d37d14715ffac90abc81c58f3370d598bf75be05605f8"
@@ -42,6 +41,12 @@ checksum = "sha256:c1e429b0599cf1b516f369a2d9ec04eaf0e436f3c12b637df8851fa52ff69
 checksum_source = "mise-versions"
 url = "https://github.com/realm/SwiftLint/releases/download/0.65.1/portable_swiftlint.zip"
 url_api = "https://api.github.com/repos/realm/SwiftLint/releases/assets/524187565"
+
+[tools.swiftlint."platforms.windows-x64"]
+checksum = "sha256:7bc65a2eb0829cb16c358ec1725577b9dbd2bb987e924193f1e12f45b458e074"
+checksum_source = "mise-versions"
+url = "https://github.com/realm/SwiftLint/releases/download/0.65.1/SwiftLint.amd64.zip"
+url_api = "https://api.github.com/repos/realm/SwiftLint/releases/assets/524187612"
 
 [[tools.task]]
 version = "3.54.0"
