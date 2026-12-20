@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 10
     # swift-format ships with the Swift toolchain, so the image provides it.
-    container: swift:6.4.3-noble@sha256:2bc2056cd84d930f86b8a292858f7696b0e469e95d06cd74f4a542666dd32222
+    container: swift:6.4.4-noble@sha256:bebbd782deedca01bba833c13bc9c59fdedfe021d6ef297d257e2ea316998a64
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,8 +29,8 @@ jobs:
       # The Swift image has no curl, which mise-action needs to download mise.
       - run: apt-get update -q && apt-get install -y -q --no-install-recommends curl ca-certificates
 
-      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.6
+          version: 2026.12.10
 
       - run: task lint
