@@ -189,8 +189,9 @@ actor DictationSession {
       let insertAfter = Self.milliseconds(from: released, to: ContinuousClock.now)
       report.insertMs = insertAfter
       report.outcome = UtteranceReport.Outcome(outcome)
+      let result = String(describing: outcome)
       logger.info(
-        "final +\(finalAfter) ms, inserted +\(insertAfter) ms, \(text.count) chars, \(String(describing: outcome))"
+        "final +\(finalAfter) ms, \(result, privacy: .public) +\(insertAfter) ms, \(text.count) chars"
       )
       setState(.idle)
     } catch {
