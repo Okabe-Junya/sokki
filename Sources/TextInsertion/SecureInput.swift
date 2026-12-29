@@ -2,16 +2,17 @@ import ApplicationServices
 import Carbon.HIToolbox
 
 enum SecureInput {
-  static func isActive() -> Bool {
+  /// Looks for the focused element in `target` only, or system-wide when nil.
+  static func isActive(in target: pid_t?) -> Bool {
     if IsSecureEventInputEnabled() { return true }
-    return focusedElementIsSecureTextField()
+    let root = target.map(AXUIElementCreateApplication) ?? AXUIElementCreateSystemWide()
+    return focusedElementIsSecureTextField(under: root)
   }
 
-  private static func focusedElementIsSecureTextField() -> Bool {
-    let systemWide = AXUIElementCreateSystemWide()
+  private static func focusedElementIsSecureTextField(under root: AXUIElement) -> Bool {
     var focused: CFTypeRef?
     guard
-      AXUIElementCopyAttributeValue(systemWide, kAXFocusedUIElementAttribute as CFString, &focused)
+      AXUIElementCopyAttributeValue(root, kAXFocusedUIElementAttribute as CFString, &focused)
         == .success,
       let focused, CFGetTypeID(focused) == AXUIElementGetTypeID()
     else { return false }
