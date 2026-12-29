@@ -81,7 +81,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     if !HotkeyMonitor.hasInputMonitoringAccess() {
       _ = HotkeyMonitor.requestInputMonitoringAccess()
     }
-    // With per-app access, the first paste into each app asks for that app instead.
+    // This prompt leads to access to the whole Mac; per-app access needs only the apps
+    // the user dictates into, which the menu points to when one is missing.
     if !TextInserter.supportsPerAppAccess, !TextInserter.hasAccessibilityAccess() {
       _ = TextInserter.requestAccessibilityAccess()
     }
@@ -192,6 +193,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     liveItem.isHidden = true
     menu.addItem(stateItem)
     menu.addItem(liveItem)
+    menu.addItem(recent.allowAppItem)
     menu.addItem(recent.copyLastItem)
     menu.addItem(.separator())
     menu.addItem(recent.submenuItem)

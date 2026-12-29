@@ -29,7 +29,7 @@ enum Permission: String, CaseIterable {
     case .inputMonitoring: "Notices the hotkey going down and up in any app."
     case .accessibility:
       TextInserter.supportsPerAppAccess
-        ? "Presses ⌘V to insert the text. macOS asks when you first dictate into an app."
+        ? "Presses ⌘V to insert the text. Choose the apps you dictate into, or the whole Mac."
         : "Presses ⌘V in the frontmost app to insert the text."
     }
   }

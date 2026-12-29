@@ -12,7 +12,13 @@ import os
 public actor TextInserter {
   private enum PasteResult: Sendable {
     case pasted(PasteSession, postedAt: ContinuousClock.Instant)
-    case blocked
+    case blocked(InsertionOutcome)
+  }
+
+  private enum Target: Sendable {
+    case wholeSession
+    case app(pid_t)
+    case notAllowed(name: String)
   }
 
   private static let logger = Logger(subsystem: "dev.junya.sokki", category: "insert")
@@ -41,28 +47,33 @@ public actor TextInserter {
     return AXIsProcessTrustedWithOptions(options)
   }
 
-  /// The only app to address, or nil when the whole Mac may be addressed.
-  private static func eventTarget() async throws -> pid_t? {
+  private static func eventTarget() async throws -> Target {
     guard AppAccess.isSupported else {
       guard AXIsProcessTrusted() else { throw InsertionError.accessibilityDenied }
-      return nil
+      return .wholeSession
     }
-    if AppAccess.isGrantedForAllApps() { return nil }
+    if AppAccess.isGrantedForAllApps() { return .wholeSession }
     let frontmost = await MainActor.run {
       NSWorkspace.shared.frontmostApplication.map { app in
-        (pid: app.processIdentifier, bundleIdentifier: app.bundleIdentifier)
+        (pid: app.processIdentifier, id: app.bundleIdentifier, name: app.localizedName)
       }
     }
     guard let frontmost else { throw InsertionError.accessibilityDenied }
-    // The answer is advisory, so ⌘V is sent either way; a refused one ends as `.unread`.
-    let granted = frontmost.bundleIdentifier.map(AppAccess.request) ?? false
-    logger.info("pasting into pid \(frontmost.pid) only, access granted: \(granted)")
-    return frontmost.pid
+    guard let id = frontmost.id, AppAccess.request(bundleIdentifier: id) else {
+      logger.info("no access to pid \(frontmost.pid)")
+      return .notAllowed(name: frontmost.name ?? frontmost.id ?? "this app")
+    }
+    return .app(frontmost.pid)
   }
 
   private static func paste(_ text: String) async throws -> PasteResult {
-    let target = try await eventTarget()
-    if SecureInput.isActive(in: target) { return .blocked }
+    let target: pid_t?
+    switch try await eventTarget() {
+    case .wholeSession: target = nil
+    case .app(let pid): target = pid
+    case .notAllowed(let name): return .blocked(.appNotAllowed(name: name))
+    }
+    if SecureInput.isActive(in: target) { return .blocked(.blockedBySecureInput) }
 
     let session = await MainActor.run { PasteSession(text: text, pasteboard: .general) }
     do {
@@ -92,7 +103,7 @@ public actor TextInserter {
     }
     switch try await paste.value {
     case .pasted: return await receipt.value ? .pasted : .unread
-    case .blocked: return .blockedBySecureInput
+    case .blocked(let outcome): return outcome
     }
   }
 }

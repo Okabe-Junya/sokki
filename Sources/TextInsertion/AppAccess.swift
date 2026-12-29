@@ -11,8 +11,8 @@ enum AppAccess {
     return isTrusted(for: allApps, prompting: false)
   }
 
-  /// Shows the system dialog for this one app if the user has not allowed it yet;
-  /// returns the current state.
+  /// Returns the current state. macOS may show a dialog if access is missing, but shows
+  /// none once the user has limited Sokki to chosen apps.
   static func request(bundleIdentifier: String) -> Bool {
     isTrusted(for: bundleIdentifier as CFString, prompting: true)
   }

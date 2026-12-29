@@ -7,6 +7,7 @@ struct UtteranceReport: Encodable, Sendable {
     case inserted = "inserted"
     case unread = "unread"
     case blockedBySecureInput = "blockedBySecureInput"
+    case appNotAllowed = "appNotAllowed"
     case discarded = "discarded"
     case empty = "empty"
     case noAudio = "noAudio"
@@ -34,6 +35,7 @@ extension UtteranceReport.Outcome {
     case .pasted: self = .inserted
     case .unread: self = .unread
     case .blockedBySecureInput: self = .blockedBySecureInput
+    case .appNotAllowed: self = .appNotAllowed
     }
   }
 }
