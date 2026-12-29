@@ -23,11 +23,15 @@ public final class TextReceiver: Sendable {
   }
 
   /// Listens on a dedicated thread for the life of the process.
-  public func start(handler: @escaping Handler) throws {
-    let port = try MachPort(service: service)
+  public func start(handler: @escaping Handler) {
+    let claimed = try? MachPort(service: service)
     let thread = Thread { [self] in
+      var current = claimed
       while true {
         do {
+          // The version being replaced may hold the name until it has quit.
+          let port = try current ?? MachPort(service: service)
+          current = port
           try answer(try port.receive(), from: port, handler: handler)
         } catch {
           logger.error("message failed: \(String(describing: error), privacy: .public)")

@@ -28,23 +28,62 @@ struct TextLinkTests {
     return (hello.body, try? port.receive(timeoutMs: shortTimeoutMs).body)
   }
 
-  @Test func textArrivesUnchangedAndTheReplyComesBack() async throws {
+  // Secure input is off here whatever the user is doing on the machine that runs the tests.
+  private func inserter(trusting isTrusted: @escaping InputMethodLink.Trust) -> TextInserter {
+    TextInserter(service: service, isSecureInputActive: { false }, isTrusted: isTrusted)
+  }
+
+  @Test func nothingIsSentWhileSecureInputIsActive() async {
+    TextReceiver(service: service) { _ in true }.start { _ in
+      Issue.record("text was sent during secure input")
+      return .inserted
+    }
+
+    let sokki = TextInserter(
+      service: service, isSecureInputActive: { true }, isTrusted: { _ in true })
+    #expect(await sokki.insert("text") == .blockedBySecureInput)
+  }
+
+  @Test func textArrivesUnchangedAndTheReplyComesBack() async {
     let text = String(repeating: "こんにちは、Sokki 👩‍💻\n", count: 5_000)
-    try TextReceiver(service: service) { _ in true }.start { received in
+    TextReceiver(service: service) { _ in true }.start { received in
       received == text ? .inserted : .noTextField
     }
 
-    let inserter = TextInserter(service: service) { _ in true }
-    #expect(await inserter.insert(text) == .inserted)
-    #expect(await inserter.insert("other") == .noTextField)
+    let sokki = inserter { _ in true }
+    #expect(await sokki.insert(text) == .inserted)
+    #expect(await sokki.insert("other") == .noTextField)
+  }
+
+  @Test func receiverTakesOverOnceThePreviousOneIsGone() async throws {
+    var previous: MachPort? = try MachPort(service: service)
+    TextReceiver(service: service) { _ in true }.start { _ in .inserted }
+    withExtendedLifetime(previous) {}
+    previous = nil
+
+    let sokki = inserter { _ in true }
+    var outcome = InsertionOutcome.inputMethodUnavailable
+    let deadline = ContinuousClock.now + .seconds(5)
+    while outcome != .inserted, ContinuousClock.now < deadline {
+      outcome = await sokki.insert("text")
+      try await Task.sleep(for: .milliseconds(50))
+    }
+    #expect(outcome == .inserted)
+  }
+
+  @Test func secureInputFoundByTheInputMethodIsReported() async {
+    TextReceiver(service: service) { _ in true }.start { _ in .blockedBySecureInput }
+
+    let outcome = await inserter { _ in true }.insert("text")
+    #expect(outcome == .blockedBySecureInput)
   }
 
   @Test func processWithTheExpectedSignatureIsAccepted() async throws {
     let identifier = try Self.ownIdentifier()
     let trust: InputMethodLink.Trust = { PeerSignature.matches($0, identifier: identifier) }
-    try TextReceiver(service: service, isTrusted: trust).start { _ in .inserted }
+    TextReceiver(service: service, isTrusted: trust).start { _ in .inserted }
 
-    #expect(await TextInserter(service: service, isTrusted: trust).insert("text") == .inserted)
+    #expect(await inserter(trusting: trust).insert("text") == .inserted)
   }
 
   @Test func processThatCalledExecSinceSendingIsRefused() async throws {
@@ -55,19 +94,19 @@ struct TextLinkTests {
       stale.val.7 &+= 1
       return PeerSignature.matches(stale, identifier: identifier)
     }
-    try receiver.start { _ in .inserted }
+    receiver.start { _ in .inserted }
 
-    let outcome = await TextInserter(service: service) { _ in true }.insert("text")
+    let outcome = await inserter { _ in true }.insert("text")
     #expect(outcome == .inputMethodUnavailable)
   }
 
-  @Test func processWithAnotherIdentifierIsRefused() async throws {
-    try TextReceiver(service: service, isTrusted: InputMethodLink.trustsApp).start { _ in
+  @Test func processWithAnotherIdentifierIsRefused() async {
+    TextReceiver(service: service, isTrusted: InputMethodLink.trustsApp).start { _ in
       Issue.record("text from an untrusted sender was handled")
       return .inserted
     }
 
-    let outcome = await TextInserter(service: service) { _ in true }.insert("text")
+    let outcome = await inserter { _ in true }.insert("text")
     #expect(outcome == .inputMethodUnavailable)
   }
 
@@ -75,14 +114,14 @@ struct TextLinkTests {
     let port = try MachPort(service: service)
     async let seen = Self.impersonate(on: port)
 
-    let outcome = await TextInserter(service: service) { _ in false }.insert("text")
+    let outcome = await inserter { _ in false }.insert("text")
     #expect(outcome == .inputMethodUnavailable)
     #expect(try await seen.greeting.isEmpty)
     #expect(try await seen.text == nil)
   }
 
   @Test func lateTextIsDropped() throws {
-    try TextReceiver(service: service) { _ in true }.start { _ in
+    TextReceiver(service: service) { _ in true }.start { _ in
       Issue.record("a text was inserted after its deadline")
       return .inserted
     }
@@ -95,7 +134,7 @@ struct TextLinkTests {
   }
 
   @Test func missingInputMethodIsReported() async {
-    let outcome = await TextInserter(service: service) { _ in true }.insert("text")
+    let outcome = await inserter { _ in true }.insert("text")
     #expect(outcome == .inputMethodUnavailable)
   }
 

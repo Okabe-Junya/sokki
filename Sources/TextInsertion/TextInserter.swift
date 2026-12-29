@@ -5,6 +5,7 @@ import os
 public final class TextInserter: Sendable {
   private let service: String
   private let isTrusted: InputMethodLink.Trust
+  private let isSecureInputActive: @Sendable () -> Bool
   // Serial, so texts arrive in the order they were dictated; it also keeps the
   // blocking calls off the cooperative thread pool.
   private let queue = DispatchQueue(label: "TextInsertion.Inserter", qos: .userInteractive)
@@ -12,17 +13,25 @@ public final class TextInserter: Sendable {
 
   /// Sends text to the installed Sokki input method only.
   public convenience init() {
-    self.init(service: InputMethodLink.serviceName, isTrusted: InputMethodLink.trustsInputMethod)
+    self.init(
+      service: InputMethodLink.serviceName,
+      isSecureInputActive: { IsSecureEventInputEnabled() },
+      isTrusted: InputMethodLink.trustsInputMethod)
   }
 
-  init(service: String, isTrusted: @escaping InputMethodLink.Trust) {
+  init(
+    service: String,
+    isSecureInputActive: @escaping @Sendable () -> Bool,
+    isTrusted: @escaping InputMethodLink.Trust
+  ) {
     self.service = service
+    self.isSecureInputActive = isSecureInputActive
     self.isTrusted = isTrusted
   }
 
   /// Returns once the input method has answered, or after a short timeout.
   public func insert(_ text: String) async -> InsertionOutcome {
-    if IsSecureEventInputEnabled() { return .blockedBySecureInput }
+    if isSecureInputActive() { return .blockedBySecureInput }
     return await withCheckedContinuation { continuation in
       queue.async { [self] in continuation.resume(returning: send(text)) }
     }
@@ -49,6 +58,7 @@ public final class TextInserter: Sendable {
       switch answer.body.first.flatMap(InsertionReply.init) {
       case .inserted: return .inserted
       case .noTextField: return .noTextField
+      case .blockedBySecureInput: return .blockedBySecureInput
       case nil: return .inputMethodUnavailable
       }
     } catch {

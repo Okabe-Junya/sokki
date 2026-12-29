@@ -4,4 +4,6 @@ public enum InsertionReply: UInt8, Sendable {
   case inserted = 1
   /// No text field has focus.
   case noTextField = 2
+  /// Secure input was active when the text arrived.
+  case blockedBySecureInput = 3
 }

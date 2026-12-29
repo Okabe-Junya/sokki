@@ -1,3 +1,4 @@
+import Carbon.HIToolbox
 import InputMethodKit
 import TextInsertion
 import os
@@ -11,6 +12,8 @@ final class InputController: IMKInputController {
 
   @MainActor
   static func insert(_ text: String) -> InsertionReply {
+    // The user may have moved to a password field since Sokki checked.
+    if IsSecureEventInputEnabled() { return .blockedBySecureInput }
     guard let client = active.withLockUnchecked({ $0 })?.client() else { return .noTextField }
     client.insertText(
       text, replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
