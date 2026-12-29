@@ -50,10 +50,11 @@ struct UpdateCheckTests {
     #expect(status == .upToDate)
   }
 
-  @Test func asksGitHubWithoutTheDefaultUserAgent() async throws {
+  @Test func asksGitHubWithoutTheDefaultHeaders() async throws {
     let checker = UpdateChecker { request in
       #expect(request.url?.host() == "api.github.com")
       #expect(request.value(forHTTPHeaderField: "User-Agent") == "Sokki")
+      #expect(request.value(forHTTPHeaderField: "Accept-Language") == "en")
       throw CancellationError()
     }
     await #expect(throws: CancellationError.self) {

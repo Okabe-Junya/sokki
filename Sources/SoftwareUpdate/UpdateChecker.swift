@@ -33,8 +33,9 @@ public struct UpdateChecker: Sendable {
   public func check(current: Version) async throws -> UpdateStatus {
     var request = URLRequest(url: Self.endpoint, timeoutInterval: Self.timeoutSeconds)
     request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-    // The default user agent carries the build number and the macOS version.
+    // The defaults carry the build number, the macOS version, and the user's languages.
     request.setValue("Sokki", forHTTPHeaderField: "User-Agent")
+    request.setValue("en", forHTTPHeaderField: "Accept-Language")
     let (data, response) = try await fetch(request)
     let status = (response as? HTTPURLResponse)?.statusCode
     guard status == Self.okStatus else { throw UpdateCheckError.unexpectedStatus(status) }
