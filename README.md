@@ -54,17 +54,13 @@ of which can also be opened from the menu:
 |---|---|
 | Microphone | Record while the hotkey is held |
 | Input Monitoring | Notice the hotkey going down and up in any app |
-| Accessibility (System & App Protection Override on macOS 27.3 and later) | Press ⌘V in the frontmost app to insert the text |
+| Input Method | Type the text into the app you are using |
 
-On macOS 27.3 and later, add Sokki under System Settings → Privacy & Security →
-System & App Protection Override and pick one:
-
-- **Choose Apps**: Sokki can insert text only into the apps you add. Set each one
-  to "At Any Time". When an app is missing, the menu names it and links to the
-  setting.
-- **Override System Protections**: Sokki can insert text into every app. macOS
-  warns that this gives access to all of your data; Sokki uses it only to press ⌘V
-  and to avoid password fields.
+Sokki types through a small input method that it adds to your Mac. It works next to
+the keyboard or input method you already use, so there is nothing to switch, and it
+does not need access to your other apps. On first launch, macOS asks in System
+Settings whether Sokki may enable it; choose Allow. To remove Sokki completely, also delete
+`~/Library/Input Methods/SokkiInputMethod.app`.
 
 The default hotkey is the right Option key. Hold it to dictate; a press
 shorter than 300 ms is ignored. Double-tap it to keep listening hands-free

@@ -68,9 +68,7 @@ Make at most three passes. For each pass:
 4. Stop on `not_applicable`, or on `no_conflict` once no verified findings
    remain.
 5. Fix verified findings that fall within the task. Run `task check`, then start
-   the next pass with a new reviewer. Run only one `task check` at a time on a
-   machine: `PasteSessionTests` share one named system pasteboard, so
-   concurrent runs fail each other.
+   the next pass with a new reviewer.
 
 Never clear a finding by editing an ADR in the same change. The corpus is
 `main`, so the finding stays. A changed decision gets a new superseding ADR in

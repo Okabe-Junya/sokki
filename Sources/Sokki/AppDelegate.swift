@@ -88,10 +88,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     if !HotkeyMonitor.hasInputMonitoringAccess() {
       _ = HotkeyMonitor.requestInputMonitoringAccess()
     }
-    // This prompt leads to access to the whole Mac; per-app access needs only the apps
-    // the user dictates into, which the menu points to when one is missing.
-    if !TextInserter.supportsPerAppAccess, !TextInserter.hasAccessibilityAccess() {
-      _ = TextInserter.requestAccessibilityAccess()
+    do {
+      try InputMethodInstaller.install(from: .main)
+    } catch {
+      logger.error("input method: \(error)")
     }
     refreshPermissions()
     if !missingPermissions.isEmpty { permissionsWindow.show() }
@@ -126,6 +126,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
   private func received(_ text: String, outcome: InsertionOutcome) {
     recent.add(text, outcome: outcome)
+    // It may have been enabled in System Settings since the last look.
+    if outcome == .inputMethodUnavailable { refreshPermissions() }
     rerenderIfIdle()
   }
 
@@ -187,6 +189,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   }
 
   private func refreshPermissions() {
+    InputMethodInstaller.selectIfEnabled()
     missingPermissions = Permission.missing
     if lastState == .idle { render(.idle, live: "") }
   }
@@ -200,7 +203,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     liveItem.isHidden = true
     menu.addItem(stateItem)
     menu.addItem(liveItem)
-    menu.addItem(recent.allowAppItem)
     menu.addItem(recent.copyLastItem)
     menu.addItem(.separator())
     menu.addItem(recent.submenuItem)
@@ -232,6 +234,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let hotkeyName = config.config.hotkey.displayName
     let symbol: String
     switch state {
+    case .idle where recent.notice != nil:
+      symbol = "doc.on.clipboard"
+      stateItem.title = recent.notice ?? ""
     case .idle where !missingPermissions.isEmpty:
       symbol = "mic.slash"
       stateItem.title =
@@ -239,9 +244,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     case .idle where config.problem != nil:
       symbol = "exclamationmark.triangle"
       stateItem.title = "config.json could not be read — see Settings…"
-    case .idle where recent.notice != nil:
-      symbol = "doc.on.clipboard"
-      stateItem.title = recent.notice ?? ""
     case .idle:
       symbol = "mic"
       stateItem.title = "Idle — hold \(hotkeyName) to dictate, double-tap for hands-free"

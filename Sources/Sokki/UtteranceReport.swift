@@ -5,9 +5,9 @@ import TextInsertion
 struct UtteranceReport: Encodable, Sendable {
   enum Outcome: String, Encodable, Sendable {
     case inserted = "inserted"
-    case unread = "unread"
+    case noTextField = "noTextField"
+    case inputMethodUnavailable = "inputMethodUnavailable"
     case blockedBySecureInput = "blockedBySecureInput"
-    case appNotAllowed = "appNotAllowed"
     case discarded = "discarded"
     case empty = "empty"
     case noAudio = "noAudio"
@@ -20,7 +20,7 @@ struct UtteranceReport: Encodable, Sendable {
   var recordedMs: Int
   /// From release to the final transcript.
   var finalMs: Int?
-  /// From release to the target reading the pasted text, or to the receipt timeout.
+  /// From release to the input method's answer.
   var insertMs: Int?
   var rawCharacters: Int?
   /// After filler removal, self-correction, and the dictionary.
@@ -32,10 +32,10 @@ struct UtteranceReport: Encodable, Sendable {
 extension UtteranceReport.Outcome {
   init(_ insertion: InsertionOutcome) {
     switch insertion {
-    case .pasted: self = .inserted
-    case .unread: self = .unread
+    case .inserted: self = .inserted
+    case .noTextField: self = .noTextField
+    case .inputMethodUnavailable: self = .inputMethodUnavailable
     case .blockedBySecureInput: self = .blockedBySecureInput
-    case .appNotAllowed: self = .appNotAllowed
     }
   }
 }

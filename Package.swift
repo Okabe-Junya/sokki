@@ -7,13 +7,15 @@ let package = Package(
   name: "sokki",
   platforms: [.macOS(.v26)],
   products: [
-    .executable(name: "Sokki", targets: ["Sokki"])
+    .executable(name: "Sokki", targets: ["Sokki"]),
+    .executable(name: "SokkiInputMethod", targets: ["SokkiInputMethod"]),
   ],
   targets: [
     .target(name: "HotkeyKit"),
     .target(name: "AudioCapture"),
     .target(name: "Transcription", dependencies: ["AudioCapture"]),
-    .target(name: "TextInsertion"),
+    .target(name: "CMach"),
+    .target(name: "TextInsertion", dependencies: ["CMach"]),
     .target(name: "Cleanup"),
     .target(name: "ActivityLog"),
     .target(name: "SoftwareUpdate"),
@@ -24,6 +26,7 @@ let package = Package(
         "SoftwareUpdate",
       ]
     ),
+    .executableTarget(name: "SokkiInputMethod", dependencies: ["TextInsertion"]),
     .testTarget(name: "HotkeyKitTests", dependencies: ["HotkeyKit"]),
     .testTarget(name: "AudioCaptureTests", dependencies: ["AudioCapture"]),
     .testTarget(
@@ -31,7 +34,7 @@ let package = Package(
       dependencies: ["Transcription"],
       resources: [.copy("Fixtures")]
     ),
-    .testTarget(name: "TextInsertionTests", dependencies: ["TextInsertion"]),
+    .testTarget(name: "TextInsertionTests", dependencies: ["TextInsertion", "CMach"]),
     .testTarget(name: "CleanupTests", dependencies: ["Cleanup"]),
     .testTarget(name: "ActivityLogTests", dependencies: ["ActivityLog"]),
     .testTarget(name: "SoftwareUpdateTests", dependencies: ["SoftwareUpdate"]),

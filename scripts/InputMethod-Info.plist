@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>SokkiInputMethod</string>
+	<key>CFBundleIdentifier</key>
+	<string>dev.junya.inputmethod.Sokki</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>Sokki</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>__VERSION__</string>
+	<key>CFBundleVersion</key>
+	<string>__BUILD__</string>
+	<key>InputMethodConnectionName</key>
+	<string>dev_junya_inputmethod_Sokki_Connection</string>
+	<key>InputMethodServerControllerClass</key>
+	<string>InputController</string>
+	<!-- A palette stays active next to the keyboard or input method the user types with. -->
+	<key>InputMethodType</key>
+	<string>palette</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>26.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>TISInputSourceID</key>
+	<string>dev.junya.inputmethod.Sokki</string>
+</dict>
+</plist>
