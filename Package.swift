@@ -18,10 +18,12 @@ let package = Package(
     .target(name: "TextInsertion", dependencies: ["CMach"]),
     .target(name: "Cleanup"),
     .target(name: "ActivityLog"),
+    .target(name: "SoftwareUpdate"),
     .executableTarget(
       name: "Sokki",
       dependencies: [
         "HotkeyKit", "AudioCapture", "Transcription", "TextInsertion", "Cleanup", "ActivityLog",
+        "SoftwareUpdate",
       ]
     ),
     .executableTarget(name: "SokkiInputMethod", dependencies: ["TextInsertion"]),
@@ -35,5 +37,6 @@ let package = Package(
     .testTarget(name: "TextInsertionTests", dependencies: ["TextInsertion", "CMach"]),
     .testTarget(name: "CleanupTests", dependencies: ["Cleanup"]),
     .testTarget(name: "ActivityLogTests", dependencies: ["ActivityLog"]),
+    .testTarget(name: "SoftwareUpdateTests", dependencies: ["SoftwareUpdate"]),
   ]
 )

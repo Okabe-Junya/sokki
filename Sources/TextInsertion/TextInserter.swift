@@ -52,7 +52,7 @@ public final class TextInserter: Sendable {
       case nil: return .inputMethodUnavailable
       }
     } catch {
-      logger.error("input method not reachable: \(String(describing: error))")
+      logger.error("input method not reachable: \(String(describing: error), privacy: .public)")
       return .inputMethodUnavailable
     }
   }

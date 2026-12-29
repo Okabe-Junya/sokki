@@ -30,7 +30,7 @@ public final class TextReceiver: Sendable {
         do {
           try answer(try port.receive(), from: port, handler: handler)
         } catch {
-          logger.error("message failed: \(String(describing: error))")
+          logger.error("message failed: \(String(describing: error), privacy: .public)")
           Thread.sleep(forTimeInterval: Self.retryDelaySeconds)
         }
       }

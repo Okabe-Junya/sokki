@@ -14,20 +14,6 @@ final class MachPort: Sendable {
 
   private let name: mach_port_t
 
-  // Mach messages are padded to four bytes.
-  private static func padded(_ count: Int) -> Int {
-    (count + lengthBytes - 1) / lengthBytes * lengthBytes
-  }
-
-  private static func body(in buffer: UnsafeRawBufferPointer, messageSize: Int) throws -> Data {
-    guard messageSize >= bodyOffset else { throw MachFailure(code: MACH_RCV_INVALID_DATA) }
-    let length = Int(buffer.load(fromByteOffset: headerBytes, as: UInt32.self))
-    guard length <= messageSize - bodyOffset else {
-      throw MachFailure(code: MACH_RCV_INVALID_DATA)
-    }
-    return Data(buffer[bodyOffset..<bodyOffset + length])
-  }
-
   init() throws {
     var created = mach_port_t()
     try MachFailure.check(mach_port_allocate(cmach_task(), MACH_PORT_RIGHT_RECEIVE, &created))
@@ -41,8 +27,18 @@ final class MachPort: Sendable {
     name = created
   }
 
-  deinit {
-    mach_port_mod_refs(cmach_task(), name, MACH_PORT_RIGHT_RECEIVE, -1)
+  // Mach messages are padded to four bytes.
+  private static func padded(_ count: Int) -> Int {
+    (count + lengthBytes - 1) / lengthBytes * lengthBytes
+  }
+
+  private static func body(in buffer: UnsafeRawBufferPointer, messageSize: Int) throws -> Data {
+    guard messageSize >= bodyOffset else { throw MachFailure(code: MACH_RCV_INVALID_DATA) }
+    let length = Int(buffer.load(fromByteOffset: headerBytes, as: UInt32.self))
+    guard length <= messageSize - bodyOffset else {
+      throw MachFailure(code: MACH_RCV_INVALID_DATA)
+    }
+    return Data(buffer[bodyOffset..<bodyOffset + length])
   }
 
   /// Sends a message that carries the right to send back to this port.
@@ -102,5 +98,9 @@ final class MachPort: Sendable {
       body: try Self.body(in: UnsafeRawBufferPointer(buffer), messageSize: size),
       sender: trailer.msgh_audit,
       port: port)
+  }
+
+  deinit {
+    mach_port_mod_refs(cmach_task(), name, MACH_PORT_RIGHT_RECEIVE, -1)
   }
 }

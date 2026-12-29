@@ -23,6 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   private var liveItem = NSMenuItem()
   private var permissionsItem = NSMenuItem()
   private let recent = RecentTranscripts()
+  private let updates = UpdateMenu()
   private var session: DictationSession?
   private var hotkey: HotkeyMonitor?
   private var hotkeyTask: Task<Void, Never>?
@@ -212,6 +213,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       title: "Permissions…", action: #selector(showPermissions), keyEquivalent: "")
     permissionsItem.target = self
     menu.addItem(permissionsItem)
+    menu.addItem(updates.item)
     menu.addItem(.separator())
     menu.addItem(
       NSMenuItem(

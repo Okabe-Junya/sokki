@@ -30,6 +30,12 @@ no third-party dependencies.
    macOS opens them without a security prompt.
 3. Grant the three permissions it asks for (see the table below).
 
+To update, pick "Check for Updates…" in the menu. Sokki asks GitHub for the
+latest release and shows the answer in the menu; if there is a newer one, the
+item opens its download page. Install it the same way; the permissions carry
+over. This is the only request Sokki sends over the network, it is sent only
+when you pick the item, and it carries nothing about you or your dictation.
+
 ## Usage
 
 Sokki is a menu bar app. On first launch it asks for three permissions, each
