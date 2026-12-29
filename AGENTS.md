@@ -9,7 +9,8 @@ Working agreement for AI agents in this repository.
 - Keep the module boundaries in `Package.swift`: `HotkeyKit`, `AudioCapture`,
   `Transcription`, `TextInsertion`, `Cleanup`, `ActivityLog` know nothing
   about each other;
-  only the `Sokki` target wires them together.
+  only the `Sokki` target wires them together. `SokkiInputMethod` depends on
+  `TextInsertion` alone.
 - One `SpeechTranscriber` is bound to one `SpeechAnalyzer` for its whole
   lifetime. Never attach a transcriber to a second analyzer (runtime trap).
 - Tools come from `mise.toml` (`mise install`); do not add `brew install` steps.

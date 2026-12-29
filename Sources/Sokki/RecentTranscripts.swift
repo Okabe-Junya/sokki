@@ -10,8 +10,6 @@ final class RecentTranscripts: NSObject {
 
   /// Placed right under the state line; shown only while the newest transcript was not inserted.
   let copyLastItem = NSMenuItem(title: "Copy Last Transcript", action: nil, keyEquivalent: "")
-  /// Shown only while the newest transcript was refused for lack of access to an app.
-  let allowAppItem = NSMenuItem(title: "", action: nil, keyEquivalent: "")
   let submenuItem = NSMenuItem(title: "Copy Recent Transcript", action: nil, keyEquivalent: "")
 
   /// Called after a copy, so the state line can drop the notice.
@@ -24,9 +22,9 @@ final class RecentTranscripts: NSObject {
   var notice: String? {
     switch failure {
     case .blockedBySecureInput: "Not inserted: secure input is on"
-    case .unread: "Not inserted: nothing accepted the paste"
-    case .appNotAllowed(let name): "Not inserted: \(name) is not allowed"
-    case .pasted, nil: nil
+    case .noTextField: "Not inserted: no text field has focus"
+    case .inputMethodUnavailable: "Not inserted: the input method is not running"
+    case .inserted, nil: nil
     }
   }
 
@@ -35,9 +33,6 @@ final class RecentTranscripts: NSObject {
     copyLastItem.action = #selector(copyLast)
     copyLastItem.target = self
     copyLastItem.isHidden = true
-    allowAppItem.action = #selector(openAccessSettings)
-    allowAppItem.target = self
-    allowAppItem.isHidden = true
     submenuItem.submenu = NSMenu()
     rebuildSubmenu()
   }
@@ -45,21 +40,14 @@ final class RecentTranscripts: NSObject {
   func add(_ text: String, outcome: InsertionOutcome) {
     texts.insert(text, at: 0)
     texts = Array(texts.prefix(Self.capacity))
-    failure = outcome == .pasted ? nil : outcome
+    failure = outcome == .inserted ? nil : outcome
     copyLastItem.isHidden = failure == nil
-    if case .appNotAllowed(let name) = outcome {
-      allowAppItem.title = "Allow \(name) in System Settings…"
-      allowAppItem.isHidden = false
-    } else {
-      allowAppItem.isHidden = true
-    }
     rebuildSubmenu()
   }
 
   func clearNotice() {
     failure = nil
     copyLastItem.isHidden = true
-    allowAppItem.isHidden = true
   }
 
   private func rebuildSubmenu() {
@@ -88,10 +76,6 @@ final class RecentTranscripts: NSObject {
     pasteboard.setString(text, forType: .string)
     clearNotice()
     onCopy?()
-  }
-
-  @objc private func openAccessSettings() {
-    NSWorkspace.shared.open(Permission.accessibility.settingsURL)
   }
 
   @objc private func copyLast() {

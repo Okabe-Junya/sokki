@@ -3,13 +3,13 @@ import Foundation
 import HotkeyKit
 import TextInsertion
 
-/// The three TCC permissions the app needs, with the System Settings pane for each.
+/// What the user has to allow before Sokki works, with the System Settings pane for each.
 enum Permission: String, CaseIterable {
   case microphone = "microphone"
   case inputMonitoring = "inputMonitoring"
-  case accessibility = "accessibility"
+  case inputMethod = "inputMethod"
 
-  static var missing: [Self] {
+  @MainActor static var missing: [Self] {
     Self.allCases.filter { !$0.isGranted }
   }
 
@@ -17,8 +17,7 @@ enum Permission: String, CaseIterable {
     switch self {
     case .microphone: "Microphone"
     case .inputMonitoring: "Input Monitoring"
-    case .accessibility:
-      TextInserter.supportsPerAppAccess ? "System & App Protection Override" : "Accessibility"
+    case .inputMethod: "Input Method"
     }
   }
 
@@ -27,29 +26,26 @@ enum Permission: String, CaseIterable {
     switch self {
     case .microphone: "Records your voice only while the hotkey is held."
     case .inputMonitoring: "Notices the hotkey going down and up in any app."
-    case .accessibility:
-      TextInserter.supportsPerAppAccess
-        ? "Presses ⌘V to insert the text. Choose the apps you dictate into, or the whole Mac."
-        : "Presses ⌘V in the frontmost app to insert the text."
+    case .inputMethod: "Types the text into the app you are using, next to your keyboard."
     }
   }
 
-  var isGranted: Bool {
+  @MainActor var isGranted: Bool {
     switch self {
     case .microphone: AudioRecorder.hasMicrophoneAccess()
     case .inputMonitoring: HotkeyMonitor.hasInputMonitoringAccess()
-    case .accessibility: TextInserter.hasAccessibilityAccess()
+    case .inputMethod: InputMethodInstaller.isEnabled
     }
   }
 
   var settingsURL: URL {
     let pane: String
     switch self {
-    case .microphone: pane = "Privacy_Microphone"
-    case .inputMonitoring: pane = "Privacy_ListenEvent"
-    case .accessibility: pane = "Privacy_Accessibility"
+    case .microphone: pane = "com.apple.preference.security?Privacy_Microphone"
+    case .inputMonitoring: pane = "com.apple.preference.security?Privacy_ListenEvent"
+    case .inputMethod: pane = "com.apple.Keyboard-Settings.extension"
     }
-    guard let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(pane)")
+    guard let url = URL(string: "x-apple.systempreferences:\(pane)")
     else { fatalError("invalid System Settings URL for pane \(pane)") }
     return url
   }

@@ -7,7 +7,8 @@ let package = Package(
   name: "sokki",
   platforms: [.macOS(.v26)],
   products: [
-    .executable(name: "Sokki", targets: ["Sokki"])
+    .executable(name: "Sokki", targets: ["Sokki"]),
+    .executable(name: "SokkiInputMethod", targets: ["SokkiInputMethod"]),
   ],
   targets: [
     .target(name: "HotkeyKit"),
@@ -22,6 +23,7 @@ let package = Package(
         "HotkeyKit", "AudioCapture", "Transcription", "TextInsertion", "Cleanup", "ActivityLog",
       ]
     ),
+    .executableTarget(name: "SokkiInputMethod", dependencies: ["TextInsertion"]),
     .testTarget(name: "HotkeyKitTests", dependencies: ["HotkeyKit"]),
     .testTarget(name: "AudioCaptureTests", dependencies: ["AudioCapture"]),
     .testTarget(

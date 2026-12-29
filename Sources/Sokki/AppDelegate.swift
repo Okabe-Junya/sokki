@@ -81,10 +81,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     if !HotkeyMonitor.hasInputMonitoringAccess() {
       _ = HotkeyMonitor.requestInputMonitoringAccess()
     }
-    // This prompt leads to access to the whole Mac; per-app access needs only the apps
-    // the user dictates into, which the menu points to when one is missing.
-    if !TextInserter.supportsPerAppAccess, !TextInserter.hasAccessibilityAccess() {
-      _ = TextInserter.requestAccessibilityAccess()
+    do {
+      try InputMethodInstaller.install(from: .main)
+    } catch {
+      logger.error("input method: \(error)")
     }
     refreshPermissions()
     if !missingPermissions.isEmpty { permissionsWindow.show() }
@@ -180,6 +180,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
   }
 
   private func refreshPermissions() {
+    InputMethodInstaller.selectIfEnabled()
     missingPermissions = Permission.missing
     if lastState == .idle { render(.idle, live: "") }
   }
@@ -193,7 +194,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     liveItem.isHidden = true
     menu.addItem(stateItem)
     menu.addItem(liveItem)
-    menu.addItem(recent.allowAppItem)
     menu.addItem(recent.copyLastItem)
     menu.addItem(.separator())
     menu.addItem(recent.submenuItem)

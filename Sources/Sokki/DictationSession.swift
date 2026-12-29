@@ -184,7 +184,7 @@ actor DictationSession {
         return
       }
       setState(.inserting)
-      let outcome = try await inserter.insert(text)
+      let outcome = await inserter.insert(text)
       transcriptHandler(text, outcome)
       let insertAfter = Self.milliseconds(from: released, to: ContinuousClock.now)
       report.insertMs = insertAfter
