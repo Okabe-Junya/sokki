@@ -59,6 +59,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
       })
     session = dictation
     recent.onCopy = { [weak self] in self?.rerenderIfIdle() }
+    updates.isBusy = { [weak self] in
+      switch self?.lastState {
+      case .listening, .finalizing, .inserting: true
+      case .idle, .failed, nil: false
+      }
+    }
     config.onChange = { [weak self] previous, current in
       self?.configChanged(from: previous, to: current)
     }

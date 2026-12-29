@@ -86,7 +86,7 @@ are listed in `.swiftlint.yml`.
 | `TextInsertion` | Mach message link between the app and its input method, and the input method's installation |
 | `Cleanup` | Deterministic transcript cleanup (whitespace, fillers, self-corrections) and the JSON personal dictionary |
 | `ActivityLog` | Size-bounded JSON Lines file with one rotated generation |
-| `SoftwareUpdate` | Latest-release lookup on GitHub and version comparison |
+| `SoftwareUpdate` | Latest-release lookup on GitHub, and download, signature check, and in-place install of a release |
 | `CMach` | Mach macros that Swift cannot import |
 | `SokkiInputMethod` | Palette input method that inserts the text it receives from Sokki |
 | `Sokki` | Menu bar app and the per-utterance `DictationSession` |

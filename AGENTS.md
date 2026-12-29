@@ -2,9 +2,11 @@
 
 Working agreement for AI agents in this repository.
 
-- Everything runs on-device. The only network request is the update check
-  the user starts from the menu (ADR 16); do not add another, and do not add
-  telemetry or third-party packages; Apple frameworks only.
+- Everything runs on-device. The network is used only for the update the user
+  starts from the menu (ADR 16); do not add another use, and do not add
+  telemetry or third-party packages; Apple frameworks only. Never loosen the
+  signature checks in `SoftwareUpdate`: they are all that stands between a
+  download and running it.
 - Swift 6 language mode with complete strict concurrency. Fix data-race
   diagnostics properly instead of silencing them.
 - Keep the module boundaries in `Package.swift`: `HotkeyKit`, `AudioCapture`,

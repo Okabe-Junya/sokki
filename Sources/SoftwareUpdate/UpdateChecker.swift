@@ -1,7 +1,6 @@
 import Foundation
 
-/// Asks GitHub which release is the latest. This is the only network request
-/// the app makes, and it runs only when the user asks for it (ADR 16).
+/// Asks GitHub which release is the latest, only when the user asks for it (ADR 16).
 public struct UpdateChecker: Sendable {
   /// Performs one HTTP request.
   public typealias Fetch = @Sendable (URLRequest) async throws -> (Data, URLResponse)
@@ -24,18 +23,24 @@ public struct UpdateChecker: Sendable {
     self.fetch = fetch
   }
 
-  private static func url(_ string: String) -> URL {
+  static func url(_ string: String) -> URL {
     guard let url = URL(string: string) else { fatalError("invalid URL \(string)") }
     return url
   }
 
-  /// Compares the latest release with `current`.
-  public func check(current: Version) async throws -> UpdateStatus {
-    var request = URLRequest(url: Self.endpoint, timeoutInterval: Self.timeoutSeconds)
-    request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
-    // The defaults carry the build number, the macOS version, and the user's languages.
+  /// A request without the default headers, which carry the build number, the
+  /// macOS version, and the user's languages.
+  static func request(_ url: URL, timeout: TimeInterval) -> URLRequest {
+    var request = URLRequest(url: url, timeoutInterval: timeout)
     request.setValue("Sokki", forHTTPHeaderField: "User-Agent")
     request.setValue("en", forHTTPHeaderField: "Accept-Language")
+    return request
+  }
+
+  /// Compares the latest release with `current`.
+  public func check(current: Version) async throws -> UpdateStatus {
+    var request = Self.request(Self.endpoint, timeout: Self.timeoutSeconds)
+    request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
     let (data, response) = try await fetch(request)
     let status = (response as? HTTPURLResponse)?.statusCode
     guard status == Self.okStatus else { throw UpdateCheckError.unexpectedStatus(status) }
