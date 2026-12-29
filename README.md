@@ -23,7 +23,13 @@ no third-party dependencies.
 
 ## Install
 
-1. Download `Sokki.dmg` from
+1. Install it with [Homebrew](https://brew.sh/):
+
+   ```sh
+   brew install --cask okabe-junya/tap/sokki
+   ```
+
+   Or download `Sokki.dmg` from
    [Releases](https://github.com/Okabe-Junya/sokki/releases), open it, and
    drag Sokki to Applications.
 2. Open it. Releases are signed with a Developer ID and notarized by Apple, so
@@ -36,7 +42,8 @@ the item again to download it, install it over the running copy, and relaunch.
 The permissions carry over. An update is installed only if it is signed by the
 same developer as the copy you are running. Updating is the only thing Sokki
 uses the network for, only when you pick the item, and the requests carry
-nothing about you or your dictation.
+nothing about you or your dictation. A copy installed with Homebrew can also
+be updated with `brew upgrade --cask sokki`.
 
 ## Usage
 
