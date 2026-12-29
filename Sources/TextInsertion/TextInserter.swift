@@ -1,5 +1,6 @@
 import AppKit
 import ApplicationServices
+import os
 
 /// Inserts text at the caret of the frontmost application.
 ///
@@ -14,13 +15,20 @@ public actor TextInserter {
     case blocked
   }
 
+  private static let logger = Logger(subsystem: "dev.junya.sokki", category: "insert")
+
+  /// Whether macOS lets the user limit access to chosen apps (macOS 27.3 and later).
+  public static var supportsPerAppAccess: Bool {
+    if #available(macOS 27.3, *) { true } else { false }
+  }
+
   // Tail of the insert chain; each insert waits for the previous restoration.
   private var tail: Task<Void, Never>?
 
   /// Creates an inserter with no paste in flight.
   public init() {}
 
-  /// Whether the user has granted Accessibility access.
+  /// Whether the user has granted Accessibility access for the whole Mac.
   public static func hasAccessibilityAccess() -> Bool {
     AXIsProcessTrusted()
   }
@@ -32,14 +40,27 @@ public actor TextInserter {
     return AXIsProcessTrustedWithOptions(options)
   }
 
+  /// The only app to address, or nil when the whole Mac may be addressed.
+  private static func eventTarget() async throws -> pid_t? {
+    if AXIsProcessTrusted() { return nil }
+    // No API reports a per-app grant; without one the paste ends as `.unread`.
+    guard supportsPerAppAccess,
+      let frontmost = await MainActor.run(body: {
+        NSWorkspace.shared.frontmostApplication?.processIdentifier
+      })
+    else { throw InsertionError.accessibilityDenied }
+    logger.info("no access to the whole Mac, pasting into pid \(frontmost) only")
+    return frontmost
+  }
+
   private static func paste(_ text: String) async throws -> PasteResult {
-    if SecureInput.isActive() { return .blocked }
-    guard AXIsProcessTrusted() else { throw InsertionError.accessibilityDenied }
+    let target = try await eventTarget()
+    if SecureInput.isActive(in: target) { return .blocked }
 
     let session = await MainActor.run { PasteSession(text: text, pasteboard: .general) }
     do {
       try await KeyEvents.waitForModifierRelease()
-      return .pasted(session, postedAt: try await KeyEvents.postCommandV())
+      return .pasted(session, postedAt: try await KeyEvents.postCommandV(to: target))
     } catch {
       await session.restoreIfUnchanged()
       throw error

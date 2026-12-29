@@ -39,7 +39,7 @@ of which can also be opened from the menu:
 |---|---|
 | Microphone | Record while the hotkey is held |
 | Input Monitoring | Notice the hotkey going down and up in any app |
-| Accessibility | Press ⌘V in the frontmost app to insert the text |
+| Accessibility (System & App Protection Override on macOS 27.3 and later) | Press ⌘V in the frontmost app to insert the text |
 
 The default hotkey is the right Option key. Hold it to dictate; a press
 shorter than 300 ms is ignored. Double-tap it to keep listening hands-free

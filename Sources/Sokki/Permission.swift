@@ -17,7 +17,8 @@ enum Permission: String, CaseIterable {
     switch self {
     case .microphone: "Microphone"
     case .inputMonitoring: "Input Monitoring"
-    case .accessibility: "Accessibility"
+    case .accessibility:
+      TextInserter.supportsPerAppAccess ? "System & App Protection Override" : "Accessibility"
     }
   }
 

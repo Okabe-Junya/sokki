@@ -21,8 +21,9 @@ enum KeyEvents {
     }
   }
 
+  /// Posts to `target` only, or to the whole session when nil.
   /// Returns when ⌘V-down was posted, the reference point for receipt latency.
-  static func postCommandV() async throws -> ContinuousClock.Instant {
+  static func postCommandV(to target: pid_t?) async throws -> ContinuousClock.Instant {
     let source = CGEventSource(stateID: .privateState)
     guard let keyDown = CGEvent(keyboardEventSource: source, virtualKey: vKey, keyDown: true),
       let keyUp = CGEvent(keyboardEventSource: source, virtualKey: vKey, keyDown: false)
@@ -30,9 +31,17 @@ enum KeyEvents {
     keyDown.flags = .maskCommand
     keyUp.flags = .maskCommand
     let postedAt = ContinuousClock.now
-    keyDown.post(tap: .cghidEventTap)
+    post(keyDown, to: target)
     try? await Task.sleep(for: .milliseconds(keyDownHoldMilliseconds))
-    keyUp.post(tap: .cghidEventTap)
+    post(keyUp, to: target)
     return postedAt
+  }
+
+  private static func post(_ event: CGEvent, to target: pid_t?) {
+    if let target {
+      event.postToPid(target)
+    } else {
+      event.post(tap: .cghidEventTap)
+    }
   }
 }
