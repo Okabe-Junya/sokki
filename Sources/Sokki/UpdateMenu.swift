@@ -10,9 +10,15 @@ final class UpdateMenu: NSObject {
     case check
     case install(Version)
     case openReleasePage
+    case quit
   }
 
+  private static let busyPollSeconds = 1
+
   let item = NSMenuItem(title: "Check for Updates…", action: nil, keyEquivalent: "")
+
+  /// Whether a dictation is under way; the relaunch after an install waits for it.
+  var isBusy: @MainActor () -> Bool = { false }
 
   private let logger = Logger(subsystem: "dev.junya.sokki", category: "update")
   private let checker = UpdateChecker()
@@ -33,6 +39,7 @@ final class UpdateMenu: NSObject {
     case .check: check()
     case .install(let version): install(version)
     case .openReleasePage: NSWorkspace.shared.open(UpdateChecker.releasePage)
+    case .quit: NSApp.terminate(nil)
     }
   }
 
@@ -63,11 +70,19 @@ final class UpdateMenu: NSObject {
     run(title: "Installing Sokki \(version)…") { [self] in
       do {
         try await installer.install(version, replacing: app, identifier: identifier)
-        relaunch(app)
       } catch {
         logger.error("update install: \(error)")
         next = .openReleasePage
         item.title = "Install Failed — Download Sokki \(version)…"
+        return
+      }
+      do {
+        try await relaunch(app)
+      } catch {
+        // The new version is in place and this process keeps working until it quits.
+        logger.error("relaunch: \(error)")
+        next = .quit
+        item.title = "Sokki \(version) Installed — Quit to Finish"
       }
     }
   }
@@ -82,11 +97,13 @@ final class UpdateMenu: NSObject {
     }
   }
 
-  private func relaunch(_ app: URL) {
+  private func relaunch(_ app: URL) async throws {
+    while isBusy() {
+      try await Task.sleep(for: .seconds(Self.busyPollSeconds))
+    }
     let configuration = NSWorkspace.OpenConfiguration()
     configuration.createsNewApplicationInstance = true
-    NSWorkspace.shared.openApplication(at: app, configuration: configuration) { _, _ in
-      Task { @MainActor in NSApp.terminate(nil) }
-    }
+    _ = try await NSWorkspace.shared.openApplication(at: app, configuration: configuration)
+    NSApp.terminate(nil)
   }
 }
