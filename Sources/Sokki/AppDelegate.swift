@@ -234,6 +234,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let hotkeyName = config.config.hotkey.displayName
     let symbol: String
     switch state {
+    case .idle where recent.notice != nil:
+      symbol = "doc.on.clipboard"
+      stateItem.title = recent.notice ?? ""
     case .idle where !missingPermissions.isEmpty:
       symbol = "mic.slash"
       stateItem.title =
@@ -241,9 +244,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     case .idle where config.problem != nil:
       symbol = "exclamationmark.triangle"
       stateItem.title = "config.json could not be read — see Settings…"
-    case .idle where recent.notice != nil:
-      symbol = "doc.on.clipboard"
-      stateItem.title = recent.notice ?? ""
     case .idle:
       symbol = "mic"
       stateItem.title = "Idle — hold \(hotkeyName) to dictate, double-tap for hands-free"
