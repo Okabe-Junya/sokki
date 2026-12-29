@@ -27,7 +27,10 @@ enum Permission: String, CaseIterable {
     switch self {
     case .microphone: "Records your voice only while the hotkey is held."
     case .inputMonitoring: "Notices the hotkey going down and up in any app."
-    case .accessibility: "Presses ⌘V in the frontmost app to insert the text."
+    case .accessibility:
+      TextInserter.supportsPerAppAccess
+        ? "Presses ⌘V to insert the text. macOS asks when you first dictate into an app."
+        : "Presses ⌘V in the frontmost app to insert the text."
     }
   }
 

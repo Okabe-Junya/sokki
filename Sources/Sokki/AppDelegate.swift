@@ -81,7 +81,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     if !HotkeyMonitor.hasInputMonitoringAccess() {
       _ = HotkeyMonitor.requestInputMonitoringAccess()
     }
-    if !TextInserter.hasAccessibilityAccess() {
+    // With per-app access, the first paste into each app asks for that app instead.
+    if !TextInserter.supportsPerAppAccess, !TextInserter.hasAccessibilityAccess() {
       _ = TextInserter.requestAccessibilityAccess()
     }
     refreshPermissions()

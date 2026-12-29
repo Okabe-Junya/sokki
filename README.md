@@ -41,6 +41,10 @@ of which can also be opened from the menu:
 | Input Monitoring | Notice the hotkey going down and up in any app |
 | Accessibility (System & App Protection Override on macOS 27.3 and later) | Press ⌘V in the frontmost app to insert the text |
 
+On macOS 27.3 and later, macOS asks about System & App Protection Override
+separately for each app, the first time you dictate into it. Sokki does not need
+access to the whole Mac.
+
 The default hotkey is the right Option key. Hold it to dictate; a press
 shorter than 300 ms is ignored. Double-tap it to keep listening hands-free
 until the next tap; Escape discards. Pressing another key within the first 300 ms
