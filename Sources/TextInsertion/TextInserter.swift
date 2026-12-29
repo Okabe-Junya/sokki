@@ -12,14 +12,20 @@ import os
 public actor TextInserter {
   private enum PasteResult: Sendable {
     case pasted(PasteSession, postedAt: ContinuousClock.Instant)
-    case blocked
+    case blocked(InsertionOutcome)
+  }
+
+  private enum Target: Sendable {
+    case wholeSession
+    case app(pid_t)
+    case notAllowed(name: String)
   }
 
   private static let logger = Logger(subsystem: "dev.junya.sokki", category: "insert")
 
   /// Whether macOS lets the user limit access to chosen apps (macOS 27.3 and later).
   public static var supportsPerAppAccess: Bool {
-    if #available(macOS 27.3, *) { true } else { false }
+    AppAccess.isSupported
   }
 
   // Tail of the insert chain; each insert waits for the previous restoration.
@@ -28,7 +34,8 @@ public actor TextInserter {
   /// Creates an inserter with no paste in flight.
   public init() {}
 
-  /// Whether the user has granted Accessibility access for the whole Mac.
+  /// Whether the user has granted Accessibility access, for the whole Mac or, where
+  /// macOS supports it, for at least one app.
   public static func hasAccessibilityAccess() -> Bool {
     AXIsProcessTrusted()
   }
@@ -40,22 +47,33 @@ public actor TextInserter {
     return AXIsProcessTrustedWithOptions(options)
   }
 
-  /// The only app to address, or nil when the whole Mac may be addressed.
-  private static func eventTarget() async throws -> pid_t? {
-    if AXIsProcessTrusted() { return nil }
-    // No API reports a per-app grant; without one the paste ends as `.unread`.
-    guard supportsPerAppAccess,
-      let frontmost = await MainActor.run(body: {
-        NSWorkspace.shared.frontmostApplication?.processIdentifier
-      })
-    else { throw InsertionError.accessibilityDenied }
-    logger.info("no access to the whole Mac, pasting into pid \(frontmost) only")
-    return frontmost
+  private static func eventTarget() async throws -> Target {
+    guard AppAccess.isSupported else {
+      guard AXIsProcessTrusted() else { throw InsertionError.accessibilityDenied }
+      return .wholeSession
+    }
+    if AppAccess.isGrantedForAllApps() { return .wholeSession }
+    let frontmost = await MainActor.run {
+      NSWorkspace.shared.frontmostApplication.map { app in
+        (pid: app.processIdentifier, id: app.bundleIdentifier, name: app.localizedName)
+      }
+    }
+    guard let frontmost else { throw InsertionError.accessibilityDenied }
+    guard let id = frontmost.id, AppAccess.request(bundleIdentifier: id) else {
+      logger.info("no access to pid \(frontmost.pid)")
+      return .notAllowed(name: frontmost.name ?? frontmost.id ?? "this app")
+    }
+    return .app(frontmost.pid)
   }
 
   private static func paste(_ text: String) async throws -> PasteResult {
-    let target = try await eventTarget()
-    if SecureInput.isActive(in: target) { return .blocked }
+    let target: pid_t?
+    switch try await eventTarget() {
+    case .wholeSession: target = nil
+    case .app(let pid): target = pid
+    case .notAllowed(let name): return .blocked(.appNotAllowed(name: name))
+    }
+    if SecureInput.isActive(in: target) { return .blocked(.blockedBySecureInput) }
 
     let session = await MainActor.run { PasteSession(text: text, pasteboard: .general) }
     do {
@@ -85,7 +103,7 @@ public actor TextInserter {
     }
     switch try await paste.value {
     case .pasted: return await receipt.value ? .pasted : .unread
-    case .blocked: return .blockedBySecureInput
+    case .blocked(let outcome): return outcome
     }
   }
 }
