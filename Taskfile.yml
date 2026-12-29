@@ -24,6 +24,12 @@ tasks:
     cmds:
       - sh scripts/make-identity.sh
 
+  release:
+    desc: Sign, notarize, and publish the draft release from this Mac (TAG=... to pick a draft)
+    interactive: true
+    cmds:
+      - sh scripts/release.sh {{.TAG}}
+
   test:
     desc: Run the test suite
     cmds:
