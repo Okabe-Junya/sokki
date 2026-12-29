@@ -4,7 +4,7 @@ Date: 2026-11-08
 
 ## Status
 
-Accepted
+Superseded by ADR 17 on 2026-12-30: pressing ⌘V needs broad access to other apps since macOS 27.3.
 
 ## Context
 
