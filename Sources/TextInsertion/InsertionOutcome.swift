@@ -9,4 +9,7 @@ public enum InsertionOutcome: Sendable, Equatable {
   /// Secure input was active (password field, Terminal "Secure Keyboard
   /// Entry"). Nothing was inserted and the clipboard was left untouched.
   case blockedBySecureInput
+  /// The user has not allowed Sokki to control the frontmost app. Nothing was
+  /// inserted and the clipboard was left untouched.
+  case appNotAllowed(name: String)
 }
