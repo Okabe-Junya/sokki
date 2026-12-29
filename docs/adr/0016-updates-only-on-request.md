@@ -26,8 +26,8 @@ The code lives in its own module, `SoftwareUpdate`, built on `URLSession`, the S
 
 ## Consequences
 
-Positive: an update takes two picks in the menu and no browser; the app stays silent on the network unless asked, and that stays easy to audit because the requests have one home; taking over the GitHub account is not enough to ship an update, because the signing key lives in the main-only environment of ADR 15.
+Positive: an update takes two picks in the menu and no browser; the app stays silent on the network unless asked, and that stays easy to audit because the requests have one home; replacing a release's files or moving its tag is not enough to ship an update, because the signing key lives in the main-only environment of ADR 15.
 
-Negative: there is no proactive notice, so a user who never asks never learns about a fix; GitHub sees the IP address of whoever checks; the app now contains code that replaces itself, where a mistake in verification is a path to running someone else's code; the install can be exercised end to end only between two real releases; a user who cannot write to the app's folder falls back to the releases page.
+Negative: there is no proactive notice, so a user who never asks never learns about a fix; GitHub sees the IP address of whoever checks; the app now contains code that replaces itself, where a mistake in verification is a path to running someone else's code; the install can be exercised end to end only between two real releases; a user who cannot write to the app's folder falls back to the releases page; someone who takes over the author's GitHub account can still merge to `main` and run the Release workflow, and what that signs passes every check here.
 
 Neutral: a Homebrew cask for the app should declare that it updates itself; a check that runs unasked needs a new record.
