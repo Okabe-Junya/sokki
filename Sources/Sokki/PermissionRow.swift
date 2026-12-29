@@ -1,4 +1,3 @@
-import AppKit
 import SwiftUI
 
 struct PermissionRow: View {
@@ -21,7 +20,7 @@ struct PermissionRow: View {
       Spacer()
       if !granted {
         Button("Open Settings") {
-          NSWorkspace.shared.open(permission.settingsURL)
+          permission.openSettings()
         }
       }
     }

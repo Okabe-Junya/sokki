@@ -34,8 +34,13 @@ public enum InputMethodInstaller {
       try replaceInstalled(with: bundled)
     }
     try check(TISRegisterInputSource(installedURL as CFURL))
-    if let source, !isEnabled { try check(TISEnableInputSource(source)) }
+    try requestEnabling()
     selectIfEnabled()
+  }
+
+  /// Has macOS open System Settings and ask the user to allow the input method.
+  public static func requestEnabling() throws {
+    if let source, !isEnabled { try check(TISEnableInputSource(source)) }
   }
 
   /// macOS runs a palette input method only while it is selected; the keyboard the user

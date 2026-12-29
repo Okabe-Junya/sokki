@@ -51,7 +51,8 @@ of which can also be opened from the menu:
 
 Sokki types through a small input method that it adds to your Mac. It works next to
 the keyboard or input method you already use, so there is nothing to switch, and it
-does not need access to your other apps. To remove Sokki completely, also delete
+does not need access to your other apps. On first launch, macOS asks in System
+Settings whether Sokki may enable it; choose Allow. To remove Sokki completely, also delete
 `~/Library/Input Methods/SokkiInputMethod.app`.
 
 The default hotkey is the right Option key. Hold it to dictate; a press

@@ -1,5 +1,5 @@
+import AppKit
 import AudioCapture
-import Foundation
 import HotkeyKit
 import TextInsertion
 
@@ -38,7 +38,7 @@ enum Permission: String, CaseIterable {
     }
   }
 
-  var settingsURL: URL {
+  private var settingsURL: URL {
     let pane: String
     switch self {
     case .microphone: pane = "com.apple.preference.security?Privacy_Microphone"
@@ -48,5 +48,13 @@ enum Permission: String, CaseIterable {
     guard let url = URL(string: "x-apple.systempreferences:\(pane)")
     else { fatalError("invalid System Settings URL for pane \(pane)") }
     return url
+  }
+
+  /// Takes the user to the place in System Settings where this can be allowed.
+  @MainActor
+  func openSettings() {
+    // The Keyboard pane has no switch for this; it only asks when the app requests it.
+    if self == .inputMethod, (try? InputMethodInstaller.requestEnabling()) != nil { return }
+    NSWorkspace.shared.open(settingsURL)
   }
 }

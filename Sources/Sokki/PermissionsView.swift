@@ -35,5 +35,7 @@ struct PermissionsView: View {
     }
     .padding(Layout.padding)
     .frame(width: Layout.width)
+    // Without this the window keeps every text on one line and cuts it off.
+    .fixedSize(horizontal: false, vertical: true)
   }
 }
