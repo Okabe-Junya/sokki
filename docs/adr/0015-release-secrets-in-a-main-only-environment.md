@@ -4,7 +4,7 @@ Date: 2026-11-30
 
 ## Status
 
-Accepted
+Superseded by ADR 18 on 2026-12-30: signing and notarization move from CI to the maintainer's Mac.
 
 Supersedes ADR 14.
 
