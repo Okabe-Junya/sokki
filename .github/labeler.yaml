@@ -26,8 +26,8 @@ area/app:
           - "Sources/Sokki/**"
           - "Sources/ActivityLog/**"
           - "Tests/ActivityLogTests/**"
-          - "Sources/UpdateCheck/**"
-          - "Tests/UpdateCheckTests/**"
+          - "Sources/SoftwareUpdate/**"
+          - "Tests/SoftwareUpdateTests/**"
           - "Package.swift"
 
 area/github-management:

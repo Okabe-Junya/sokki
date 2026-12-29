@@ -8,8 +8,9 @@ Working agreement for AI agents in this repository.
 - Swift 6 language mode with complete strict concurrency. Fix data-race
   diagnostics properly instead of silencing them.
 - Keep the module boundaries in `Package.swift`: `HotkeyKit`, `AudioCapture`,
-  `Transcription`, `TextInsertion`, `Cleanup`, `ActivityLog`, `UpdateCheck`
-  know nothing about each other; only the `Sokki` target wires them together.
+  `Transcription`, `TextInsertion`, `Cleanup`, `ActivityLog`,
+  `SoftwareUpdate` know nothing about each other; only the `Sokki` target
+  wires them together.
 - One `SpeechTranscriber` is bound to one `SpeechAnalyzer` for its whole
   lifetime. Never attach a transcriber to a second analyzer (runtime trap).
 - Tools come from `mise.toml` (`mise install`); do not add `brew install` steps.

@@ -1,5 +1,5 @@
 import AppKit
-import UpdateCheck
+import SoftwareUpdate
 import os
 
 /// The "Check for Updates…" menu item. Nothing is requested until the user

@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import UpdateCheck
+@testable import SoftwareUpdate
 
 struct UpdateCheckTests {
   private static let release = #"{"tag_name": "v0.5.0", "assets": [{"name": "Sokki.dmg"}]}"#

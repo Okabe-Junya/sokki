@@ -16,12 +16,12 @@ let package = Package(
     .target(name: "TextInsertion"),
     .target(name: "Cleanup"),
     .target(name: "ActivityLog"),
-    .target(name: "UpdateCheck"),
+    .target(name: "SoftwareUpdate"),
     .executableTarget(
       name: "Sokki",
       dependencies: [
         "HotkeyKit", "AudioCapture", "Transcription", "TextInsertion", "Cleanup", "ActivityLog",
-        "UpdateCheck",
+        "SoftwareUpdate",
       ]
     ),
     .testTarget(name: "HotkeyKitTests", dependencies: ["HotkeyKit"]),
@@ -34,6 +34,6 @@ let package = Package(
     .testTarget(name: "TextInsertionTests", dependencies: ["TextInsertion"]),
     .testTarget(name: "CleanupTests", dependencies: ["Cleanup"]),
     .testTarget(name: "ActivityLogTests", dependencies: ["ActivityLog"]),
-    .testTarget(name: "UpdateCheckTests", dependencies: ["UpdateCheck"]),
+    .testTarget(name: "SoftwareUpdateTests", dependencies: ["SoftwareUpdate"]),
   ]
 )
