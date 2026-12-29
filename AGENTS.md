@@ -2,14 +2,14 @@
 
 Working agreement for AI agents in this repository.
 
-- Everything runs on-device. Do not add network calls, telemetry, or
-  third-party packages; Apple frameworks only.
+- Everything runs on-device. The only network request is the update check
+  the user starts from the menu (ADR 16); do not add another, and do not add
+  telemetry or third-party packages; Apple frameworks only.
 - Swift 6 language mode with complete strict concurrency. Fix data-race
   diagnostics properly instead of silencing them.
 - Keep the module boundaries in `Package.swift`: `HotkeyKit`, `AudioCapture`,
-  `Transcription`, `TextInsertion`, `Cleanup`, `ActivityLog` know nothing
-  about each other;
-  only the `Sokki` target wires them together.
+  `Transcription`, `TextInsertion`, `Cleanup`, `ActivityLog`, `UpdateCheck`
+  know nothing about each other; only the `Sokki` target wires them together.
 - One `SpeechTranscriber` is bound to one `SpeechAnalyzer` for its whole
   lifetime. Never attach a transcriber to a second analyzer (runtime trap).
 - Tools come from `mise.toml` (`mise install`); do not add `brew install` steps.
@@ -20,9 +20,9 @@ Working agreement for AI agents in this repository.
 - Decisions that are hard to reverse live in `docs/adr` (Nygard format, one
   per file). Read the relevant record before changing the speech engine,
   hotkey model, insertion method, settings location, signing, automation
-  surface, or activity log; a changed decision gets a new superseding record.
-  Before marking such a PR ready, review it against the ADRs with the
-  `adr-review` skill (`.agents/skills/adr-review/`).
+  surface, activity log, or network use; a changed decision gets a new
+  superseding record. Before marking such a PR ready, review it against the
+  ADRs with the `adr-review` skill (`.agents/skills/adr-review/`).
 - Releases: every PR gets type, `area/*`, and `bump:*` labels automatically
   (branch type `feature` → `bump:minor`, other types → `bump:patch`, a `!:`
   title or a `BREAKING CHANGE: ` footer line → `bump:major`); swap the `bump:*` label
