@@ -65,6 +65,21 @@ reads an App Store Connect API key from the `APPLE_API_KEY_P8`,
 to the `release` environment, which only `main` can deploy to, rather than to
 the repository.
 
+## Releasing
+
+`task release` builds the tip of `main`, signs and notarizes it on your Mac,
+attaches `Sokki.dmg` to the draft release, and asks before it publishes the
+draft. It needs two things on that Mac, set up once:
+
+- the Developer ID Application certificate and its private key in the login
+  keychain (`security find-identity -v -p codesigning` lists it);
+- a `notarytool` profile holding the App Store Connect API key:
+
+  ```sh
+  xcrun notarytool store-credentials sokki-notary \
+    --key AuthKey_<key id>.p8 --key-id <key id> --issuer <issuer id>
+  ```
+
 ## Checks
 
 ```sh
