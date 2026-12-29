@@ -22,7 +22,7 @@ final class RecentTranscripts: NSObject {
   var notice: String? {
     switch failure {
     case .blockedBySecureInput: "Not inserted: secure input is on"
-    case .noTextField: "Not inserted: no text field has focus"
+    case .noTextField: "Not inserted: the app offered no text field"
     case .inputMethodUnavailable: "Not inserted: the input method is not running"
     case .inserted, nil: nil
     }
