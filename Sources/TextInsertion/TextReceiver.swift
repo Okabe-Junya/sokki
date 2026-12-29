@@ -3,42 +3,35 @@ import os
 
 /// The input method's end of the link: hands each text sent by Sokki to a handler.
 public final class TextReceiver: Sendable {
+  /// Inserts one text and says what became of it.
   public typealias Handler = @MainActor @Sendable (String) -> InsertionReply
 
-  private static let ownerOnly = 0o700
+  private static let retryDelaySeconds = 0.1
 
-  private let path: String
-  private let isTrusted: @Sendable (LocalSocket) -> Bool
+  private let service: String
+  private let isTrusted: InputMethodLink.Trust
   private let logger = Logger(subsystem: "dev.junya.sokki", category: "receiver")
 
   /// Accepts text from the Sokki app only.
   public convenience init() {
-    self.init(path: InputMethodLink.socketPath) { peer in
-      PeerSignature.matches(peer, identifier: InputMethodLink.appIdentifier)
-    }
+    self.init(service: InputMethodLink.serviceName, isTrusted: InputMethodLink.trustsApp)
   }
 
-  init(path: String, isTrusted: @escaping @Sendable (LocalSocket) -> Bool) {
-    self.path = path
+  init(service: String, isTrusted: @escaping InputMethodLink.Trust) {
+    self.service = service
     self.isTrusted = isTrusted
   }
 
   /// Listens on a dedicated thread for the life of the process.
   public func start(handler: @escaping Handler) throws {
-    let directory = URL(filePath: path).deletingLastPathComponent().path
-    let attributes: [FileAttributeKey: Any] = [.posixPermissions: Self.ownerOnly]
-    try FileManager.default.createDirectory(
-      atPath: directory, withIntermediateDirectories: true, attributes: attributes)
-    try FileManager.default.setAttributes(attributes, ofItemAtPath: directory)
-    let listener = try LocalSocket.listen(at: path)
+    let port = try MachPort(service: service)
     let thread = Thread { [self] in
       while true {
         do {
-          let peer = try listener.accept()
-          defer { peer.close() }
-          try serve(peer, handler: handler)
+          try answer(try port.receive(), from: port, handler: handler)
         } catch {
-          logger.error("connection failed: \(error)")
+          logger.error("message failed: \(String(describing: error))")
+          Thread.sleep(forTimeInterval: Self.retryDelaySeconds)
         }
       }
     }
@@ -47,16 +40,29 @@ public final class TextReceiver: Sendable {
     thread.start()
   }
 
-  private func serve(_ peer: LocalSocket, handler: @escaping Handler) throws {
-    guard isTrusted(peer) else {
-      logger.error("refused a connection that is not from Sokki")
+  private func answer(
+    _ message: LinkMessage, from port: MachPort, handler: @escaping Handler
+  ) throws {
+    guard isTrusted(message.sender) else {
+      logger.error("refused a message that is not from Sokki")
       return
     }
-    peer.setTimeout(seconds: InputMethodLink.timeoutSeconds)
-    guard let text = String(bytes: try peer.receive(), encoding: .utf8) else {
-      throw POSIXError(.EILSEQ)
+    guard let sender = message.port else { return }
+    switch message.kind {
+    case .hello:
+      try port.send(.welcome, body: Data(), to: sender, timeoutMs: 0)
+    case .text:
+      guard let text = TimedText(encoded: message.body) else { return }
+      let reply = DispatchQueue.main.sync {
+        MainActor.assumeIsolated { text.isExpired ? nil : handler(text.text) }
+      }
+      guard let reply else {
+        logger.error("dropped a text that arrived too late")
+        return
+      }
+      try port.send(.answer, body: Data([reply.rawValue]), to: sender, timeoutMs: 0)
+    case .welcome, .answer, nil:
+      break
     }
-    let reply = DispatchQueue.main.sync { MainActor.assumeIsolated { handler(text) } }
-    try peer.send(Data([reply.rawValue]))
   }
 }

@@ -1,10 +1,12 @@
 import AppKit
 import Carbon.HIToolbox
+import os
 
 /// Installs the bundled input method for this user and turns it on.
 @preconcurrency @MainActor
 public enum InputMethodInstaller {
   private static let bundleName = "SokkiInputMethod.app"
+  private static let logger = Logger(subsystem: "dev.junya.sokki", category: "install")
 
   private static var installedURL: URL {
     URL.libraryDirectory.appending(path: "Input Methods").appending(path: bundleName)
@@ -42,17 +44,12 @@ public enum InputMethodInstaller {
     guard let source, isEnabled, !flag(kTISPropertyInputSourceIsSelected, of: source) else {
       return
     }
-    TISSelectInputSource(source)
+    let status = TISSelectInputSource(source)
+    if status != noErr { logger.error("selecting the input method failed: \(status)") }
   }
 
   private static func replaceInstalled(with bundled: URL) throws {
     if let source { TISDeselectInputSource(source) }
-    // The running copy would keep serving the old version.
-    for running in NSRunningApplication.runningApplications(
-      withBundleIdentifier: InputMethodLink.inputMethodIdentifier)
-    {
-      running.forceTerminate()
-    }
     let manager = FileManager.default
     let directory = installedURL.deletingLastPathComponent()
     try manager.createDirectory(at: directory, withIntermediateDirectories: true)
@@ -62,6 +59,12 @@ public enum InputMethodInstaller {
     let copy = staging.appending(path: bundleName)
     try manager.copyItem(at: bundled, to: copy)
     _ = try manager.replaceItemAt(installedURL, withItemAt: copy)
+    // Only now, so that a relaunch by the system starts the new version.
+    for running in NSRunningApplication.runningApplications(
+      withBundleIdentifier: InputMethodLink.inputMethodIdentifier)
+    {
+      running.forceTerminate()
+    }
   }
 
   private static func flag(_ key: CFString, of source: TISInputSource) -> Bool {

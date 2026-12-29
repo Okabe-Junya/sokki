@@ -23,9 +23,18 @@ final class InputController: IMKInputController {
   }
 
   override func deactivateServer(_ sender: Any?) {
+    resign()
+    super.deactivateServer(sender)
+  }
+
+  override func inputControllerWillClose() {
+    resign()
+    super.inputControllerWillClose()
+  }
+
+  private func resign() {
     Self.active.withLockUnchecked { active in
       if active === self { active = nil }
     }
-    super.deactivateServer(sender)
   }
 }

@@ -83,9 +83,10 @@ are listed in `.swiftlint.yml`.
 | `HotkeyKit` | Listen-only event tap, modifier-key press / release / double-tap state machine |
 | `AudioCapture` | `AVAudioEngine` microphone capture converted to the engine's format |
 | `Transcription` | `SpeechEngine` protocol and the Apple `SpeechAnalyzer` implementation |
-| `TextInsertion` | Socket link between the app and its input method, and the input method's installation |
+| `TextInsertion` | Mach message link between the app and its input method, and the input method's installation |
 | `Cleanup` | Deterministic transcript cleanup (whitespace, fillers, self-corrections) and the JSON personal dictionary |
 | `ActivityLog` | Size-bounded JSON Lines file with one rotated generation |
+| `CMach` | Mach macros that Swift cannot import |
 | `SokkiInputMethod` | Palette input method that inserts the text it receives from Sokki |
 | `Sokki` | Menu bar app and the per-utterance `DictationSession` |
 

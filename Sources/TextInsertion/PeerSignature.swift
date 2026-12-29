@@ -1,13 +1,13 @@
 import Foundation
 import Security
 
-/// Identifies the process at the other end of a socket by its code signature (ADR 17).
+/// Identifies the process that sent a message by its code signature (ADR 17).
 enum PeerSignature {
-  /// Whether the peer is signed as `identifier` by the team that signed this process.
-  static func matches(_ socket: LocalSocket, identifier: String) -> Bool {
+  /// Whether the sender is signed as `identifier` by the team that signed this process.
+  static func matches(_ token: audit_token_t, identifier: String) -> Bool {
     do {
       let team = try ownTeamIdentifier()
-      guard let peer = code(of: socket),
+      guard let peer = code(of: token),
         let expected = requirement(identifier: identifier, team: team)
       else { return false }
       return SecCodeCheckValidity(peer, [], expected) == errSecSuccess
@@ -30,13 +30,9 @@ enum PeerSignature {
     return requirement
   }
 
-  // The audit token names one process instance, so a reused process ID cannot pass.
-  private static func code(of socket: LocalSocket) -> SecCode? {
-    var token = audit_token_t()
-    var size = socklen_t(MemoryLayout<audit_token_t>.size)
-    guard getsockopt(socket.descriptor, SOL_LOCAL, LOCAL_PEERTOKEN, &token, &size) == 0 else {
-      return nil
-    }
+  // The token names one process instance, so neither a reused process ID nor a process that
+  // has called `exec` since sending resolves to the sender.
+  private static func code(of token: audit_token_t) -> SecCode? {
     let attributes = [kSecGuestAttributeAudit: withUnsafeBytes(of: token) { Data($0) }]
     var code: SecCode?
     SecCodeCopyGuestWithAttributes(nil, attributes as CFDictionary, [], &code)
@@ -50,6 +46,8 @@ enum PeerSignature {
     var staticCode: SecStaticCode?
     var information: CFDictionary?
     guard let code else { throw POSIXError(.EAUTH) }
+    // The team is read from the file on disk, which must still be the one running.
+    try check(SecCodeCheckValidity(code, [], nil))
     try check(SecCodeCopyStaticCode(code, [], &staticCode))
     guard let staticCode else { throw POSIXError(.EAUTH) }
     let flags = SecCSFlags(rawValue: kSecCSSigningInformation)

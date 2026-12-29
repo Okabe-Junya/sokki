@@ -14,7 +14,7 @@ area/transcription:
 
 area/insertion:
   - changed-files:
-      - any-glob-to-any-file: ["Sources/TextInsertion/**", "Tests/TextInsertionTests/**"]
+      - any-glob-to-any-file: ["Sources/CMach/**", "Sources/SokkiInputMethod/**", "Sources/TextInsertion/**", "Tests/TextInsertionTests/**"]
 
 area/cleanup:
   - changed-files:

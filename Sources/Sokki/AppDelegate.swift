@@ -119,6 +119,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
   private func received(_ text: String, outcome: InsertionOutcome) {
     recent.add(text, outcome: outcome)
+    // It may have been enabled in System Settings since the last look.
+    if outcome == .inputMethodUnavailable { refreshPermissions() }
     rerenderIfIdle()
   }
 

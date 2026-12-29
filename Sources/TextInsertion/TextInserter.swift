@@ -1,25 +1,22 @@
 import Carbon.HIToolbox
-import Foundation
 import os
 
 /// Inserts text into the focused text field through Sokki's input method (ADR 17).
 public final class TextInserter: Sendable {
-  private let path: String
-  private let isTrusted: @Sendable (LocalSocket) -> Bool
+  private let service: String
+  private let isTrusted: InputMethodLink.Trust
   // Serial, so texts arrive in the order they were dictated; it also keeps the
-  // blocking socket calls off the cooperative thread pool.
+  // blocking calls off the cooperative thread pool.
   private let queue = DispatchQueue(label: "TextInsertion.Inserter", qos: .userInteractive)
   private let logger = Logger(subsystem: "dev.junya.sokki", category: "insert")
 
   /// Sends text to the installed Sokki input method only.
   public convenience init() {
-    self.init(path: InputMethodLink.socketPath) { peer in
-      PeerSignature.matches(peer, identifier: InputMethodLink.inputMethodIdentifier)
-    }
+    self.init(service: InputMethodLink.serviceName, isTrusted: InputMethodLink.trustsInputMethod)
   }
 
-  init(path: String, isTrusted: @escaping @Sendable (LocalSocket) -> Bool) {
-    self.path = path
+  init(service: String, isTrusted: @escaping InputMethodLink.Trust) {
+    self.service = service
     self.isTrusted = isTrusted
   }
 
@@ -33,21 +30,29 @@ public final class TextInserter: Sendable {
 
   private func send(_ text: String) -> InsertionOutcome {
     do {
-      let socket = try LocalSocket.connect(to: path)
-      defer { socket.close() }
-      guard isTrusted(socket) else {
-        logger.error("the process on the socket is not Sokki's input method")
+      let port = try MachPort()
+      let timeout = InputMethodLink.timeoutMs
+      // Any process can claim the service name, so it only gets a greeting. The text goes to
+      // the port in the reply, which the kernel vouches came from the input method.
+      try port.send(.hello, body: Data(), to: try SendRight(service: service), timeoutMs: timeout)
+      let welcome = try port.receive(timeoutMs: timeout)
+      guard isTrusted(welcome.sender), welcome.kind == .welcome, let receiver = welcome.port else {
+        logger.error("the process behind the service name is not Sokki's input method")
         return .inputMethodUnavailable
       }
-      socket.setTimeout(seconds: InputMethodLink.timeoutSeconds)
-      try socket.send(Data(text.utf8))
-      switch try socket.receive().first.flatMap(InsertionReply.init) {
+      let timed = TimedText(text, expiresAfterMs: timeout)
+      try port.send(.text, body: timed.encoded, to: receiver, timeoutMs: timeout)
+      let answer = try port.receive(timeoutMs: timeout)
+      guard isTrusted(answer.sender), answer.kind == .answer else {
+        return .inputMethodUnavailable
+      }
+      switch answer.body.first.flatMap(InsertionReply.init) {
       case .inserted: return .inserted
       case .noTextField: return .noTextField
       case nil: return .inputMethodUnavailable
       }
     } catch {
-      logger.error("input method not reachable: \(error)")
+      logger.error("input method not reachable: \(String(describing: error))")
       return .inputMethodUnavailable
     }
   }

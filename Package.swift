@@ -14,7 +14,8 @@ let package = Package(
     .target(name: "HotkeyKit"),
     .target(name: "AudioCapture"),
     .target(name: "Transcription", dependencies: ["AudioCapture"]),
-    .target(name: "TextInsertion"),
+    .target(name: "CMach"),
+    .target(name: "TextInsertion", dependencies: ["CMach"]),
     .target(name: "Cleanup"),
     .target(name: "ActivityLog"),
     .executableTarget(
@@ -31,7 +32,7 @@ let package = Package(
       dependencies: ["Transcription"],
       resources: [.copy("Fixtures")]
     ),
-    .testTarget(name: "TextInsertionTests", dependencies: ["TextInsertion"]),
+    .testTarget(name: "TextInsertionTests", dependencies: ["TextInsertion", "CMach"]),
     .testTarget(name: "CleanupTests", dependencies: ["Cleanup"]),
     .testTarget(name: "ActivityLogTests", dependencies: ["ActivityLog"]),
   ]
