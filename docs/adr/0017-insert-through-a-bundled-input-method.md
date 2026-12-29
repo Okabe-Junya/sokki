@@ -20,7 +20,9 @@ An input method has to be a separate bundle in `~/Library/Input Methods` and is 
 
 We will ship a small palette input method inside `Sokki.app`. Sokki copies it to `~/Library/Input Methods`, registers it, asks the system to enable it, and replaces it when the bundled version differs. It does nothing but insert text it receives from Sokki into the focused text field: it handles no key events, keeps no text, and writes none to a log.
 
-Sokki sends each transcript over a Unix domain socket in a directory only the user can open. Before any text is exchanged, both sides check the other's code signature through the audit token of the connection: it must carry the expected bundle identifier and the same Team ID. Builds without a Team ID, which are never released, check the identifier only.
+Sokki and the input method exchange Mach messages. The kernel attaches the sender's audit token to every message, and each side checks the code signature behind it: the expected bundle identifier and the same Team ID. The input method first hands Sokki a port that only it can read, and Sokki sends the transcript there, never to whichever process answers to the service name. Builds without a Team ID, which are never released, check the identifier only. Each text carries a deadline, so one that Sokki has reported as not inserted is not typed later.
+
+We do not use a Unix domain socket: its audit token names the last process that used the socket, so another process can read or send text and then turn into the genuine program with `exec` before the check. XPC checks every message too, but its named services need a launchd job, which an input method started by the system does not have.
 
 Nothing is inserted while secure input is active. Sokki no longer posts key events, reads other apps' interface elements, or writes to the clipboard to insert text, and does not ask for System & App Protection Override. There is no fallback to pasting.
 
@@ -32,4 +34,4 @@ Positive: dictation works in every app that accepts an input method, without the
 
 Negative: the user has to enable the input method once; apps that take raw key events instead of text input, such as some remote desktops and games, cannot be dictated into; the input method API reports no receipt, so a field that ignores the text looks inserted; there is a second bundle to sign, notarize, install, and update, and it stays in `~/Library/Input Methods` when the user deletes Sokki.
 
-Neutral: the socket is internal and accepts only Sokki, so ADR 10's rule against an automation surface still holds; the hotkey keeps its event tap and Input Monitoring permission (ADR 12).
+Neutral: the message port is internal and accepts only Sokki, so ADR 10's rule against an automation surface still holds; the hotkey keeps its event tap and Input Monitoring permission (ADR 12).
