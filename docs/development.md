@@ -86,7 +86,7 @@ are listed in `.swiftlint.yml`.
 | `TextInsertion` | Clipboard paste with promise-based read receipt and clipboard restore |
 | `Cleanup` | Deterministic transcript cleanup (whitespace, fillers, self-corrections) and the JSON personal dictionary |
 | `ActivityLog` | Size-bounded JSON Lines file with one rotated generation |
-| `SoftwareUpdate` | Latest-release lookup on GitHub and version comparison |
+| `SoftwareUpdate` | Latest-release lookup on GitHub, and download, signature check, and in-place install of a release |
 | `Sokki` | Menu bar app and the per-utterance `DictationSession` |
 
 ## Design decisions

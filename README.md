@@ -31,10 +31,12 @@ no third-party dependencies.
 3. Grant the three permissions it asks for (see the table below).
 
 To update, pick "Check for Updates…" in the menu. Sokki asks GitHub for the
-latest release and shows the answer in the menu; if there is a newer one, the
-item opens its download page. Install it the same way; the permissions carry
-over. This is the only request Sokki sends over the network, it is sent only
-when you pick the item, and it carries nothing about you or your dictation.
+latest release and shows the answer in the menu; if there is a newer one, pick
+the item again to download it, install it over the running copy, and relaunch.
+The permissions carry over. An update is installed only if it is signed by the
+same developer as the copy you are running. Updating is the only thing Sokki
+uses the network for, only when you pick the item, and the requests carry
+nothing about you or your dictation.
 
 ## Usage
 
